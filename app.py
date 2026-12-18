@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Simple Tkinter GUI to simulate running games/apps so Discord detects them on Linux/Proton."""
+"""Simple Tkinter GUI to simulate running games/apps so Discord detects them on Linux/Proton & Windows."""
 
 from __future__ import annotations
 
@@ -37,8 +37,8 @@ try:
     from tkinter import messagebox
 except ImportError as exc:
     sys.stderr.write(
-        f"Erro ao importar tkinter: {exc}\n"
-        "Instale o pacote Tk do sistema:\n"
+        f"Error importing tkinter: {exc}\n"
+        "Install your system's Tk package:\n"
         "  Arch / Manjaro / CachyOS: sudo pacman -S tk\n"
         "  Ubuntu / Debian:          sudo apt install python3-tk\n"
         "  Fedora:                   sudo dnf install python3-tkinter\n"
@@ -122,7 +122,7 @@ class MainApp:
 
         self.status_title = tk.Label(
             status_left,
-            text="●  Parado",
+            text="●  Stopped",
             bg=CARD_BG,
             fg=MUTED,
             font=("Sans", 11, "bold"),
@@ -132,7 +132,7 @@ class MainApp:
 
         self.status_detail = tk.Label(
             status_left,
-            text="Selecione um jogo da lista ou informe o nome do executável e clique em Iniciar.",
+            text="Select a game from the list or enter an executable name and click Start.",
             bg=CARD_BG,
             fg=MUTED,
             font=("Sans", 9),
@@ -144,7 +144,7 @@ class MainApp:
 
         self.stop_btn = tk.Button(
             status_card,
-            text="Parar",
+            text="Stop",
             command=self._stop_simulation,
             bg=DANGER,
             fg="#ffffff",
@@ -164,7 +164,7 @@ class MainApp:
         # --- Manual executable input ---
         tk.Label(
             container,
-            text="EXECUTÁVEL PARA SIMULAR (LINUX OU .EXE WINDOWS/PROTON)",
+            text="EXECUTABLE TO SIMULATE (LINUX OR WINDOWS/PROTON .EXE)",
             bg=BG,
             fg=SECTION,
             font=("Sans", 8, "bold"),
@@ -193,7 +193,7 @@ class MainApp:
 
         self.start_btn = tk.Button(
             exe_row,
-            text="Iniciar",
+            text="Start",
             command=self._start_simulation,
             bg=ACCENT,
             fg="#ffffff",
@@ -215,7 +215,7 @@ class MainApp:
 
         self.known_label = tk.Label(
             known_header,
-            text="APLICATIVOS CONHECIDOS",
+            text="KNOWN APPLICATIONS",
             bg=BG,
             fg=SECTION,
             font=("Sans", 8, "bold"),
@@ -225,7 +225,7 @@ class MainApp:
 
         self.sync_btn = tk.Button(
             known_header,
-            text="Baixar lista completa do Discord",
+            text="Download full Discord list",
             command=self._fetch_full_list,
             bg=BTN_BG,
             fg="#ffffff",
@@ -247,7 +247,7 @@ class MainApp:
 
         tk.Label(
             search_row,
-            text="Filtrar:",
+            text="Filter:",
             bg=BG,
             fg=MUTED,
             font=("Sans", 9),
@@ -304,8 +304,8 @@ class MainApp:
         self.footer_label = tk.Label(
             container,
             text=(
-                "Jogos da Steam são verificados automaticamente: se já estiverem instalados, "
-                "um aviso é exibido sem alterar nada; se não, a estrutura temporária é criada e removida ao parar."
+                "Steam games are checked automatically: if already installed, a warning is shown "
+                "without making changes; otherwise, a temporary Steam folder structure is created and cleaned up on stop."
             ),
             bg=BG,
             fg=MUTED,
@@ -365,19 +365,19 @@ class MainApp:
         total = len(matches)
         if total > MAX_VISIBLE_ITEMS:
             self.known_label.config(
-                text=f"APLICATIVOS CONHECIDOS (MOSTRANDO {MAX_VISIBLE_ITEMS} DE {total} — FILTRE PARA REFINAR)"
+                text=f"KNOWN APPLICATIONS (SHOWING {MAX_VISIBLE_ITEMS} OF {total} — TYPE TO FILTER)"
             )
         else:
-            self.known_label.config(text=f"APLICATIVOS CONHECIDOS ({total})")
+            self.known_label.config(text=f"KNOWN APPLICATIONS ({total})")
 
     def _set_checking_state(self, checking: bool) -> None:
         self._checking_steam = checking
         self.start_btn.config(
             state=tk.DISABLED if checking else tk.NORMAL,
-            text="Verificando..." if checking else "Iniciar",
+            text="Checking..." if checking else "Start",
         )
         if checking:
-            self.footer_label.config(text="Consultando a API da Steam e bibliotecas locais...")
+            self.footer_label.config(text="Checking Steam API and local Steam libraries...")
 
     def _start_simulation(self) -> None:
         if self._checking_steam:
@@ -386,8 +386,8 @@ class MainApp:
         raw_exe = self.exe_var.get().strip()
         if not raw_exe:
             messagebox.showwarning(
-                "Executável vazio",
-                "Digite o nome do executável ou selecione um jogo da lista.",
+                "Empty executable",
+                "Enter an executable name or select a game from the list.",
                 parent=self.root,
             )
             return
@@ -395,7 +395,7 @@ class MainApp:
         try:
             normalized_exe = normalize_executable_path(raw_exe)
         except ValueError as exc:
-            messagebox.showwarning("Executável inválido", str(exc), parent=self.root)
+            messagebox.showwarning("Invalid executable", str(exc), parent=self.root)
             return
 
         matched_app: KnownApp | None = None
@@ -443,18 +443,18 @@ class MainApp:
 
         if steam_result.installed and steam_result.game is not None:
             installed_info = (
-                f"\nPasta detectada: {steam_result.installed_path}"
+                f"\nDetected folder: {steam_result.installed_path}"
                 if steam_result.installed_path
                 else ""
             )
             self.footer_label.config(
-                text=f"Aviso: {steam_result.game.name} já está instalado na Steam. Nenhuma ação executada."
+                text=f"Notice: {steam_result.game.name} is already installed on Steam. No action taken."
             )
             messagebox.showwarning(
-                "Jogo já instalado na Steam",
-                f'O jogo "{steam_result.game.name}" (AppID {steam_result.game.appid}) '
-                f"já está instalado na sua Steam.{installed_info}\n\n"
-                "Nenhuma pasta temporária foi criada e nada foi iniciado.",
+                "Game already installed on Steam",
+                f'"{steam_result.game.name}" (AppID {steam_result.game.appid}) '
+                f"is already installed on your Steam library.{installed_info}\n\n"
+                "No temporary folder was created and nothing was started.",
                 parent=self.root,
             )
             self._update_status_ui()
@@ -470,46 +470,46 @@ class MainApp:
             )
         except GameAlreadyInstalledError as exc:
             self.footer_label.config(
-                text=f"Aviso: {exc.steam_game.name} já está instalado na Steam."
+                text=f"Notice: {exc.steam_game.name} is already installed on Steam."
             )
-            messagebox.showwarning("Jogo já instalado na Steam", str(exc), parent=self.root)
+            messagebox.showwarning("Game already installed on Steam", str(exc), parent=self.root)
             self._update_status_ui()
             return
         except Exception as exc:
-            messagebox.showerror("Erro ao iniciar simulação", str(exc), parent=self.root)
+            messagebox.showerror("Failed to start simulation", str(exc), parent=self.root)
             self._update_status_ui()
             return
 
         if sim.steam_game and sim.uses_steam_dir:
             self.footer_label.config(
-                text=f"Estrutura temporária Steam criada em: {sim.run_dir} (será removida ao parar)."
+                text=f"Temporary Steam folder created at: {sim.run_dir} (will be removed on stop)."
             )
         elif sim.steam_game:
             self.footer_label.config(
-                text=f"Steam AppID {sim.steam_game.appid} detectado (Steam local não encontrada; usando cache temporário)."
+                text=f"Steam AppID {sim.steam_game.appid} detected (local Steam not found; using temporary cache)."
             )
         elif steam_result.api_error:
             self.footer_label.config(
-                text="Não foi possível consultar a API da Steam; iniciado na pasta temporária padrão."
+                text="Could not reach Steam API; started in default temporary folder."
             )
         else:
             self.footer_label.config(
-                text="Jogo não encontrado na Steam; iniciado na pasta temporária padrão."
+                text="Game not found on Steam; started in default temporary folder."
             )
 
         self._update_status_ui()
 
     def _stop_simulation(self) -> None:
         self.simulator.stop()
-        self.footer_label.config(text="Simulação encerrada e arquivos temporários removidos.")
+        self.footer_label.config(text="Simulation stopped and temporary files removed.")
         self._update_status_ui()
 
     def _update_status_ui(self) -> None:
         sim = self.simulator.current
         if sim is None:
-            self.status_title.config(text="●  Parado", fg=MUTED)
+            self.status_title.config(text="●  Stopped", fg=MUTED)
             self.status_detail.config(
-                text="Selecione um jogo da lista ou informe o nome do executável e clique em Iniciar."
+                text="Select a game from the list or enter an executable name and click Start."
             )
             self.stop_btn.config(state=tk.DISABLED, bg="#35373c")
             return
@@ -519,11 +519,11 @@ class MainApp:
         minutes, seconds = divmod(rem, 60)
 
         steam_tag = f"  •  Steam AppID {sim.steam_game.appid}" if sim.steam_game else ""
-        self.status_title.config(text=f"●  Simulando: {sim.display_name}", fg=GREEN)
+        self.status_title.config(text=f"●  Simulating: {sim.display_name}", fg=GREEN)
         self.status_detail.config(
             text=(
-                f"PID {sim.process.pid}  •  Tempo: {hours:02d}:{minutes:02d}:{seconds:02d}{steam_tag}\n"
-                f"Caminho: {sim.full_path}"
+                f"PID {sim.process.pid}  •  Elapsed: {hours:02d}:{minutes:02d}:{seconds:02d}{steam_tag}\n"
+                f"Path: {sim.full_path}"
             )
         )
         self.stop_btn.config(state=tk.NORMAL, bg=DANGER)
@@ -538,7 +538,7 @@ class MainApp:
             return
 
         self._fetching_discord = True
-        self.sync_btn.config(state=tk.DISABLED, text="Baixando...")
+        self.sync_btn.config(state=tk.DISABLED, text="Downloading...")
 
         def _worker() -> None:
             try:
@@ -556,17 +556,17 @@ class MainApp:
         self._fetching_discord = False
         self._all_apps = merge_app_lists(BUILTIN_APPS, apps)
         self._refresh_list()
-        self.sync_btn.config(state=tk.NORMAL, text="Atualizar lista do Discord")
+        self.sync_btn.config(state=tk.NORMAL, text="Refresh Discord list")
         self.footer_label.config(
-            text=f"Lista sincronizada com sucesso: {len(self._all_apps)} aplicativos disponíveis."
+            text=f"List synced successfully: {len(self._all_apps)} applications available."
         )
 
     def _on_discord_apps_failed(self, error_msg: str) -> None:
         self._fetching_discord = False
-        self.sync_btn.config(state=tk.NORMAL, text="Baixar lista completa do Discord")
+        self.sync_btn.config(state=tk.NORMAL, text="Download full Discord list")
         messagebox.showwarning(
-            "Falha ao baixar lista",
-            f"Não foi possível baixar a lista oficial do Discord:\n{error_msg}",
+            "Failed to download list",
+            f"Could not download Discord's official detectable list:\n{error_msg}",
             parent=self.root,
         )
 

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Gera o executável portátil Linux (AppImage x86_64) em dist/DiscordActivitySimulator-x86_64.AppImage
-# Uso:
-#   ./buildAppimage.sh          # compila mantendo cache em .build-tools/.build-venv
-#   ./buildAppimage.sh --clean  # compila e remove arquivos temporários ao final
+# Builds the portable Linux AppImage (x86_64) at dist/DiscordActivitySimulator-x86_64.AppImage
+# Usage:
+#   ./buildAppimage.sh          # build and keep cache in .build-tools/.build-venv
+#   ./buildAppimage.sh --clean  # build and remove temporary build directories afterwards
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT_DIR"
@@ -20,19 +20,19 @@ APPDIR="$BUILD_TOOLS/AppDir"
 DIST_DIR="$ROOT_DIR/dist"
 OUTPUT_APPIMAGE="$DIST_DIR/DiscordActivitySimulator-x86_64.AppImage"
 
-echo "==> Verificando pré-requisitos..."
-command -v python3 >/dev/null 2>&1 || { echo "Erro: python3 não encontrado."; exit 1; }
-command -v curl >/dev/null 2>&1 || { echo "Erro: curl não encontrado."; exit 1; }
+echo "==> Checking prerequisites..."
+command -v python3 >/dev/null 2>&1 || { echo "Error: python3 not found."; exit 1; }
+command -v curl >/dev/null 2>&1 || { echo "Error: curl not found."; exit 1; }
 
 CC_BIN="$(command -v gcc || command -v cc || true)"
 if [[ -z "$CC_BIN" ]]; then
-    echo "Erro: compilador C (gcc ou cc) não encontrado. Instale gcc para compilar o stub_bin."
+    echo "Error: C compiler (gcc or cc) not found. Install gcc to compile stub_bin."
     exit 1
 fi
 
 if ! python3 -c "import tkinter" >/dev/null 2>&1; then
-    echo "Erro: tkinter não está disponível no python3."
-    echo "Instale o pacote Tk da sua distribuição:"
+    echo "Error: tkinter is not available in python3."
+    echo "Install your distribution's Tk package:"
     echo "  Arch / Manjaro / CachyOS: sudo pacman -S tk"
     echo "  Ubuntu / Debian:          sudo apt install python3-tk"
     echo "  Fedora:                   sudo dnf install python3-tkinter"
@@ -41,9 +41,9 @@ fi
 
 mkdir -p "$BUILD_TOOLS" "$DIST_DIR"
 
-echo "==> Compilando stub_bin nativo Linux (0% CPU)..."
+echo "==> Compiling native Linux stub_bin (0% CPU)..."
 python3 - <<'PYEOF'
-import os, shutil, subprocess
+import shutil, subprocess
 from pathlib import Path
 from simulator import _STUB_C_SOURCE
 
@@ -57,14 +57,14 @@ out.chmod(0o755)
 src.unlink(missing_ok=True)
 PYEOF
 
-echo "==> Preparando ambiente virtual e PyInstaller..."
+echo "==> Setting up virtual environment and PyInstaller..."
 if [[ ! -d "$VENV_DIR" ]]; then
     python3 -m venv "$VENV_DIR"
 fi
 "$VENV_DIR/bin/pip" install --upgrade pip >/dev/null
 "$VENV_DIR/bin/pip" install pyinstaller >/dev/null
 
-echo "==> Empacotando aplicação com PyInstaller..."
+echo "==> Bundling application with PyInstaller..."
 "$VENV_DIR/bin/pyinstaller" \
     --noconfirm \
     --clean \
@@ -77,7 +77,7 @@ echo "==> Empacotando aplicação com PyInstaller..."
     --specpath "$BUILD_TOOLS" \
     "$ROOT_DIR/app.py"
 
-echo "==> Montando estrutura AppDir..."
+echo "==> Assembling AppDir..."
 rm -rf "$APPDIR"
 mkdir -p \
     "$APPDIR/usr/bin" \
@@ -138,7 +138,7 @@ cat > "$APPDIR/discord-activity-simulator.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
 Name=Discord Activity Simulator
-Comment=Simule jogos e aplicativos para detecção no Discord
+Comment=Simulate running games and apps for Discord activity detection
 Exec=DiscordActivitySimulator
 Icon=discord-activity-simulator
 Categories=Utility;
@@ -156,19 +156,19 @@ APPIMAGETOOL="$BUILD_TOOLS/appimagetool-x86_64.AppImage"
 RUNTIME_FILE="$BUILD_TOOLS/runtime-x86_64"
 
 if [[ ! -f "$APPIMAGETOOL" ]]; then
-    echo "==> Baixando appimagetool-x86_64.AppImage..."
+    echo "==> Downloading appimagetool-x86_64.AppImage..."
     curl -fsSL -o "$APPIMAGETOOL" \
         "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
     chmod +x "$APPIMAGETOOL"
 fi
 
 if [[ ! -f "$RUNTIME_FILE" ]]; then
-    echo "==> Baixando runtime AppImage x86_64..."
+    echo "==> Downloading AppImage x86_64 runtime..."
     curl -fsSL -o "$RUNTIME_FILE" \
         "https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64"
 fi
 
-echo "==> Gerando AppImage..."
+echo "==> Packaging AppImage..."
 ARCH=x86_64 "$APPIMAGETOOL" \
     --appimage-extract-and-run \
     --no-appstream \
@@ -179,10 +179,10 @@ ARCH=x86_64 "$APPIMAGETOOL" \
 chmod +x "$OUTPUT_APPIMAGE"
 
 if [[ "$CLEAN_AFTER" == true ]]; then
-    echo "==> Limpando arquivos temporários de build..."
+    echo "==> Cleaning temporary build files..."
     rm -rf "$BUILD_TOOLS" "$VENV_DIR"
 fi
 
 echo ""
-echo "Build concluído com sucesso:"
+echo "Build completed successfully:"
 ls -lh "$OUTPUT_APPIMAGE"

@@ -77,10 +77,10 @@ class GameAlreadyInstalledError(Exception):
     def __init__(self, steam_game: SteamGameInfo, installed_path: Path | None = None) -> None:
         self.steam_game = steam_game
         self.installed_path = installed_path
-        path_info = f"\nLocal detectado: {installed_path}" if installed_path else ""
+        path_info = f"\nDetected path: {installed_path}" if installed_path else ""
         super().__init__(
-            f"O jogo \"{steam_game.name}\" (Steam AppID {steam_game.appid}) já está instalado na Steam."
-            f"{path_info}\nNenhuma alteração foi feita."
+            f'"{steam_game.name}" (Steam AppID {steam_game.appid}) is already installed on Steam.'
+            f"{path_info}\nNo changes were made."
         )
 
 
@@ -140,7 +140,7 @@ def normalize_executable_path(raw_path: str) -> str:
     """Normalize a user-supplied executable name or relative path safely."""
     cleaned = raw_path.strip().strip('"').strip("'")
     if not cleaned:
-        raise ValueError("Informe o nome do executável.")
+        raise ValueError("Please enter an executable name.")
 
     # Convert Windows backslashes and strip optional drive prefix (e.g. C:\...)
     cleaned = cleaned.replace("\\", "/")
@@ -148,7 +148,7 @@ def normalize_executable_path(raw_path: str) -> str:
 
     parts = [p for p in cleaned.split("/") if p and p not in (".", "..")]
     if not parts:
-        raise ValueError("Caminho de executável inválido.")
+        raise ValueError("Invalid executable path.")
 
     return "/".join(parts)
 
@@ -250,7 +250,7 @@ def fetch_discord_apps(timeout: int = 20) -> list[KnownApp]:
 
     data = json.loads(raw_bytes.decode("utf-8"))
     if not isinstance(data, list):
-        raise ValueError("Resposta inesperada da API do Discord.")
+        raise ValueError("Unexpected response from Discord API.")
 
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     DETECTABLE_CACHE.write_bytes(raw_bytes)
@@ -418,7 +418,7 @@ class ActivitySimulator:
             return Path(sys.executable), "self_dummy"
 
         raise RuntimeError(
-            "Não foi possível preparar o binário simulado (instale gcc ou coreutils/sleep)."
+            "Unable to prepare the simulated binary (install gcc or coreutils/sleep)."
         )
 
     def start(

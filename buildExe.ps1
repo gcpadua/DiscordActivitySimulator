@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Compila o Discord Activity Simulator para um executável Windows (.exe) standalone.
+    Builds Discord Activity Simulator into a standalone Windows (.exe) executable.
 .EXAMPLE
     .\buildExe.ps1
     .\buildExe.ps1 -Clean
@@ -21,14 +21,14 @@ $DistDir = Join-Path $RootDir "dist"
 $IconPath = Join-Path $BuildTools "icon.ico"
 $OutputExe = Join-Path $DistDir "DiscordActivitySimulator-Windows-x64.exe"
 
-Write-Host "==> Verificando Python 3 e tkinter..."
+Write-Host "==> Checking Python 3 and tkinter..."
 $PythonCmd = $null
 if (Get-Command py -ErrorAction SilentlyContinue) {
     $PythonCmd = @("py", "-3")
 } elseif (Get-Command python -ErrorAction SilentlyContinue) {
     $PythonCmd = @("python")
 } else {
-    Write-Error "Python 3 não encontrado. Instale o Python 3 em https://www.python.org/downloads/ marcando 'Add Python to PATH' e 'tcl/tk and IDLE'."
+    Write-Error "Python 3 not found. Install Python 3 from https://www.python.org/downloads/ with 'Add Python to PATH' and 'tcl/tk and IDLE' enabled."
     exit 1
 }
 
@@ -40,7 +40,7 @@ function Invoke-Py {
         & $PythonCmd[0] @ArgsList
     }
     if ($LASTEXITCODE -ne 0) {
-        throw "Comando Python falhou com código $LASTEXITCODE"
+        throw "Python command failed with exit code $LASTEXITCODE"
     }
 }
 
@@ -48,7 +48,7 @@ Invoke-Py @("-c", "import tkinter")
 
 New-Item -ItemType Directory -Force -Path $BuildTools, $DistDir | Out-Null
 
-Write-Host "==> Gerando ícone do aplicativo (.ico)..."
+Write-Host "==> Generating application icon (.ico)..."
 $IconScript = @'
 import struct, zlib
 from pathlib import Path
@@ -96,7 +96,7 @@ Path(".build-tools/icon.ico").write_bytes(ico_header + ico_entry + png)
 '@
 Invoke-Py @("-c", $IconScript)
 
-Write-Host "==> Preparando ambiente virtual e PyInstaller..."
+Write-Host "==> Setting up virtual environment and PyInstaller..."
 if (-not (Test-Path $VenvDir)) {
     Invoke-Py @("-m", "venv", $VenvDir)
 }
@@ -105,10 +105,10 @@ $VenvPython = Join-Path $VenvDir "Scripts\python.exe"
 & $VenvPython -m pip install --upgrade pip | Out-Null
 & $VenvPython -m pip install pyinstaller | Out-Null
 if ($LASTEXITCODE -ne 0) {
-    throw "Falha ao instalar PyInstaller."
+    throw "Failed to install PyInstaller."
 }
 
-Write-Host "==> Compilando executável Windows (.exe)..."
+Write-Host "==> Building Windows executable (.exe)..."
 & $VenvPython -m PyInstaller `
     --noconfirm `
     --clean `
@@ -122,14 +122,14 @@ Write-Host "==> Compilando executável Windows (.exe)..."
     (Join-Path $RootDir "app.py")
 
 if ($LASTEXITCODE -ne 0) {
-    throw "PyInstaller falhou com código $LASTEXITCODE"
+    throw "PyInstaller failed with exit code $LASTEXITCODE"
 }
 
 if ($Clean) {
-    Write-Host "==> Limpando arquivos temporários de build..."
+    Write-Host "==> Cleaning temporary build files..."
     Remove-Item -Recurse -Force $BuildTools, $VenvDir -ErrorAction SilentlyContinue
 }
 
 Write-Host ""
-Write-Host "Build concluído com sucesso:"
+Write-Host "Build completed successfully:"
 Get-Item $OutputExe | Format-Table Name, Length, LastWriteTime

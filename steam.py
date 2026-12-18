@@ -50,7 +50,7 @@ def _sanitize_installdir(raw: str) -> str:
     cleaned = raw.strip().replace("\\", "/").strip("/")
     parts = [p for p in cleaned.split("/") if p and p not in (".", "..")]
     if not parts:
-        raise ValueError("installdir inválido retornado pela API da Steam.")
+        raise ValueError("Invalid installdir returned by Steam API.")
     return parts[-1]
 
 
