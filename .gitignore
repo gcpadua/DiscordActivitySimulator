@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Discord Activity Simulator local build artifacts
+dist/
+.build-venv/
+.build-venv-win/
+.build-tools/
+AppDir/
+stub_bin
