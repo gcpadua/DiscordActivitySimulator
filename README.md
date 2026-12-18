@@ -1,41 +1,41 @@
 # Discord Activity Simulator
 
-Aplicação simples em Python (com interface gráfica em `tkinter`) que simula o processo de um jogo ou aplicativo — nativo Linux, Windows/Proton (`.exe`) ou Windows nativo — para que o Discord detecte e exiba no seu perfil.
+A lightweight Python application (with a `tkinter` GUI) that simulates a running game or application process — native Linux, Windows/Proton (`.exe`), or native Windows — so Discord detects it and displays it on your profile.
 
-## Funcionalidades
+## Features
 
-- **Executável manual**: digite qualquer nome ou caminho relativo de executável (ex.: `MonsterHunterWilds.exe` ou `FortniteGame/Binaries/Win64/FortniteClient-Win64-Shipping.exe`) e clique em **Iniciar**.
-- **Lista de aplicativos conhecidos**: já vem com jogos populares prontos para uso offline (Fortnite, Monster Hunter Wilds, Elden Ring, CS2, Cyberpunk 2077, Baldur's Gate 3, etc.).
-- **Lista oficial completa do Discord**: clique em **Baixar lista completa do Discord** para consultar milhares de jogos diretamente na API pública do Discord (`applications/detectable`), com cache local.
-- **Verificação automática na Steam**:
-  - Antes de iniciar, consulta a API pública da Steam (`store.steampowered.com` + `api.steamcmd.net`) para verificar se o jogo existe na Steam e qual é a estrutura real de pasta (`installdir`) e executável.
-  - Lê suas bibliotecas locais da Steam (`libraryfolders.vdf`, `appmanifest_<appid>.acf` e `steamapps/common/`):
-    - **Se o jogo já estiver instalado**: exibe um aviso informando o AppID/pasta detectada e **não faz nada** (não cria pastas, não modifica arquivos e não inicia o executável dummy).
-    - **Se o jogo existir na Steam e NÃO estiver instalado**: cria a estrutura temporária idêntica à do jogo real em `steamapps/common/<installdir>/...`, inicia o executável dummy e **remove a pasta temporária** automaticamente ao clicar em **Parar** ou fechar a janela.
-    - **Se o jogo não existir na Steam** (ex.: Fortnite, VALORANT): executa na pasta temporária de cache do aplicativo.
+- **Manual executable input**: enter any executable name or relative path (e.g., `MonsterHunterWilds.exe` or `FortniteGame/Binaries/Win64/FortniteClient-Win64-Shipping.exe`) and click **Start**.
+- **Built-in known applications list**: ships with popular games ready to use offline (Fortnite, Monster Hunter Wilds, Elden Ring, CS2, Cyberpunk 2077, Baldur's Gate 3, etc.).
+- **Full official Discord game list**: fetch thousands of detectable games directly from Discord's public API (`applications/detectable`), cached locally.
+- **Automatic Steam verification**:
+  - Before starting, queries the public Steam API (`store.steampowered.com` + `api.steamcmd.net`) to check whether the game exists on Steam and retrieves its real `installdir` and executable layout.
+  - Scans your local Steam libraries (`libraryfolders.vdf`, `appmanifest_<appid>.acf`, and `steamapps/common/`):
+    - **If the game is already installed**: displays a warning with the detected AppID/path and **does nothing** (no folders created, no files modified, no dummy process launched).
+    - **If the game exists on Steam and is NOT installed**: creates a temporary folder structure matching the real game under `steamapps/common/<installdir>/...`, launches the dummy executable there, and **removes the temporary folder** automatically when you stop or close the app.
+    - **If the game is not on Steam** (e.g., Fortnite, VALORANT): runs inside the application's temporary cache directory.
 
 ---
 
-## Download (executáveis prontos)
+## Download (Pre-built Executables)
 
-Baixe a versão já compilada na página de [Releases](https://github.com/gcpadua/DiscordActivitySimulator/releases) — não precisa instalar Python nem nenhuma dependência:
+Download ready-to-run standalone binaries from the [Releases](https://github.com/gcpadua/DiscordActivitySimulator/releases) page — no Python or external dependencies required:
 
 - **Linux (`x86_64`)**: `DiscordActivitySimulator-x86_64.AppImage`
   ```bash
   chmod +x DiscordActivitySimulator-x86_64.AppImage
   ./DiscordActivitySimulator-x86_64.AppImage
   ```
-- **Windows (`x64`)**: `DiscordActivitySimulator-Windows-x64.exe` (basta executar com duplo clique).
+- **Windows (`x64`)**: `DiscordActivitySimulator-Windows-x64.exe` (just double-click to run).
 
 ---
 
-## Como executar pelo código-fonte
+## Running from Source
 
-Não é necessária nenhuma biblioteca Python externa (`pip`): o projeto usa apenas a biblioteca padrão do Python 3 + `tkinter`.
+No third-party Python packages (`pip`) are required — the app relies strictly on the Python 3 standard library + `tkinter`.
 
 ### Linux
 
-Instale o pacote `tk` do sistema (caso ainda não tenha) e rode `app.py`:
+Make sure your distribution's `tk` package is installed, then run `app.py`:
 
 ```bash
 # Arch / Manjaro / CachyOS
@@ -56,7 +56,7 @@ python3 app.py
 
 ### Windows
 
-Instale o [Python 3](https://www.python.org/downloads/) (marcando **Add Python to PATH** e **tcl/tk and IDLE**) e execute:
+Install [Python 3](https://www.python.org/downloads/) (with **Add Python to PATH** and **tcl/tk and IDLE** enabled), then run:
 
 ```powershell
 git clone https://github.com/gcpadua/DiscordActivitySimulator.git
@@ -66,75 +66,75 @@ py -3 app.py
 
 ---
 
-## Como compilar (build) a partir do código-fonte
+## Building from Source
 
-O repositório já inclui scripts prontos para automatizar toda a compilação.
+The repository includes build scripts to automate packaging on both Linux and Windows.
 
-### Build para Linux (AppImage `x86_64`)
+### Build for Linux (`x86_64` AppImage)
 
-**Pré-requisitos:** `python3`, `tkinter` (`tk`), `gcc` (ou `cc`) e `curl`.
+**Prerequisites:** `python3`, `tkinter` (`tk`), `gcc` (or `cc`), and `curl`.
 
-#### Usando o script automático (recomendado)
+#### Using the automated script (recommended)
 
 ```bash
 chmod +x buildAppimage.sh
 ./buildAppimage.sh
 ```
 
-Para apagar automaticamente os diretórios temporários (`.build-tools/` e `.build-venv/`) após gerar o AppImage:
+To automatically clean up temporary build directories (`.build-tools/` and `.build-venv/`) after building:
 
 ```bash
 ./buildAppimage.sh --clean
 ```
 
-O executável final será gerado em:
+The output binary will be created at:
 
 ```text
 dist/DiscordActivitySimulator-x86_64.AppImage
 ```
 
-#### Passo a passo manual (opcional)
+#### Manual steps (optional)
 
-1. Compile o binário mínimo `stub_bin` a partir do código C em `simulator.py` com `gcc -O2 -s`.
-2. Crie um ambiente virtual e instale o PyInstaller:
+1. Compile the minimal `stub_bin` binary from the C source in `simulator.py` using `gcc -O2 -s`.
+2. Create a virtual environment and install PyInstaller:
    ```bash
    python3 -m venv .build-venv
    .build-venv/bin/pip install pyinstaller
    ```
-3. Gere o pacote `--onedir` incluindo o `stub_bin`:
+3. Bundle the application (`--onedir`) including `stub_bin`:
    ```bash
    .build-venv/bin/pyinstaller --noconfirm --clean --onedir --windowed \
      --name DiscordActivitySimulator --add-binary stub_bin:. app.py
    ```
-4. Monte o `AppDir` (`AppRun`, `.desktop`, ícone `256x256` PNG) e empacote com o [`appimagetool`](https://github.com/AppImage/appimagetool/releases).
+4. Assemble `AppDir` (`AppRun`, `.desktop`, `256x256` PNG icon) and package it with [`appimagetool`](https://github.com/AppImage/appimagetool/releases).
 
 ---
 
-### Build para Windows (`.exe` `x64`)
+### Build for Windows (`x64` `.exe`)
 
-**Pré-requisitos:** Windows 10/11 (64-bit) com [Python 3](https://www.python.org/downloads/) instalado (incluindo `pip` e `tcl/tk`).
+**Prerequisites:** Windows 10/11 (64-bit) with [Python 3](https://www.python.org/downloads/) installed (including `pip` and `tcl/tk`).
 
-#### Usando o script automático (recomendado)
+#### Using the automated script (recommended)
 
-Abra o **PowerShell** na pasta do projeto e execute:
+Open **PowerShell** in the project directory and run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\buildExe.ps1
 ```
 
-Para limpar os arquivos temporários de build automaticamente após a compilação:
+To automatically remove temporary build files afterwards:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\buildExe.ps1 -Clean
 ```
 
-O executável final será gerado em:
+The output binary will be created at:
 
 ```text
 dist\DiscordActivitySimulator-Windows-x64.exe
 ```
 
-#### Passo a passo manual (opcional)
+#### Manual steps (optional)
 
 ```powershell
 py -3 -m venv .build-venv-win
@@ -144,17 +144,17 @@ py -3 -m venv .build-venv-win
 
 ---
 
-## Como funciona tecnicamente
+## How It Works
 
-- **Linux / jogos Proton (`.exe`)**:
-  - O Discord no Linux lê `/proc/<pid>/exe` e `/proc/<pid>/cmdline` e compara com sua base de executáveis conhecidos (tanto `linux` quanto `win32`).
-  - O programa usa um binário ELF real e minúsculo (`stub_bin`, ~16 KB, 0% de CPU usando `pause()`), copiado para o caminho exato do executável alvo — inclusive terminando em `.exe`, já que o kernel Linux executa binários ELF independentemente da extensão.
-  - No AppImage, o `stub_bin` já vai pré-compilado dentro do pacote.
+- **Linux & Proton games (`.exe`)**:
+  - On Linux, Discord scans `/proc/<pid>/exe` and `/proc/<pid>/cmdline` and matches process paths against its database of detectable executables (both `linux` and `win32`).
+  - Instead of symlinks or scripts, this tool uses a real, tiny native ELF binary (`stub_bin`, ~16 KB, 0% CPU using `pause()`) copied to the exact target executable path — including `.exe` filenames, since the Linux kernel executes ELF binaries regardless of file extension.
+  - The Linux AppImage already bundles a pre-compiled `stub_bin`.
 - **Windows**:
-  - O executável congelado copia a si mesmo para o caminho temporário do jogo alvo e executa em modo oculto (`--dummy` com `CREATE_NO_WINDOW`), sem precisar de compilador instalado.
-  - Ao parar, encerra toda a árvore de processos (`taskkill /F /T`) e remove a pasta temporária com segurança.
+  - The frozen executable copies itself to the temporary target game path and launches in hidden headless mode (`--dummy` with `CREATE_NO_WINDOW`), requiring no compiler on the machine.
+  - On stop, it terminates the full process tree (`taskkill /F /T`) and safely deletes the temporary directory.
 
-## Observações sobre o Discord no Linux
+## Notes for Discord on Linux
 
-- Ative **Configurações de Usuário → Privacidade de Atividade → Exibir atividade atual como mensagem de status** no Discord.
-- **Discord via Flatpak**: o sandbox padrão do Flatpak bloqueia o acesso do Discord ao `/proc` do sistema. Para detecção automática de jogos no Linux, recomenda-se usar o pacote nativo do Discord da sua distribuição (`.deb`, `.rpm`, pacote Arch) ou clientes como Vesktop/arRPC.
+- Make sure **User Settings → Activity Privacy → Display current activity as a status message** is enabled in Discord.
+- **Flatpak Discord**: Flatpak's default sandbox restricts access to host `/proc` entries, breaking automatic process detection. Native distribution packages (`.deb`, `.rpm`, Arch package) or clients like Vesktop/arRPC are recommended for Linux game detection.
