@@ -1,0 +1,114 @@
+name: Build & Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    name: Build Linux AppImage (x86_64)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-tk python3-venv gcc curl
+
+      - name: Build AppImage
+        run: |
+          chmod +x buildAppimage.sh
+          ./buildAppimage.sh --clean
+
+      - name: Smoke-test AppImage
+        run: |
+          python3 - <<'PYEOF'
+          import os, signal, subprocess, time
+          p = subprocess.Popen(
+              ["./dist/DiscordActivitySimulator-x86_64.AppImage", "--appimage-extract-and-run", "--dummy"],
+              stdout=subprocess.PIPE,
+              stderr=subprocess.PIPE,
+              start_new_session=True,
+          )
+          time.sleep(2.0)
+          assert p.poll() is None, f"AppImage exited early: {p.returncode} {p.stderr.read()}"
+          os.killpg(p.pid, signal.SIGTERM)
+          p.wait(timeout=5)
+          print("AppImage smoke test passed!")
+          PYEOF
+
+      - name: Upload Linux AppImage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-appimage
+          path: dist/DiscordActivitySimulator-x86_64.AppImage
+          if-no-files-found: error
+
+  build-windows:
+    name: Build Windows Executable (x64)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build Windows EXE
+        shell: pwsh
+        run: |
+          .\buildExe.ps1 -Clean
+
+      - name: Smoke-test Windows EXE
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath ".\dist\DiscordActivitySimulator-Windows-x64.exe" -ArgumentList "--dummy" -PassThru -WindowStyle Hidden
+          Start-Sleep -Seconds 3
+          if ($p.HasExited) {
+              throw "Windows executable exited unexpectedly with code $($p.ExitCode)"
+          }
+          & taskkill /F /T /PID $p.Id | Out-Null
+          Write-Host "Windows EXE smoke test passed!"
+
+      - name: Upload Windows EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe
+          path: dist/DiscordActivitySimulator-Windows-x64.exe
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: [build-linux, build-windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download built artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: List release assets
+        run: ls -lh release-assets/
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" \
+            release-assets/DiscordActivitySimulator-x86_64.AppImage \
+            release-assets/DiscordActivitySimulator-Windows-x64.exe \
+            --repo "${{ github.repository }}" \
+            --title "Discord Activity Simulator $TAG" \
+            --generate-notes

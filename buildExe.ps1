@@ -23,11 +23,18 @@ $OutputExe = Join-Path $DistDir "DiscordActivitySimulator-Windows-x64.exe"
 
 Write-Host "==> Checking Python 3 and tkinter..."
 $PythonCmd = $null
-if (Get-Command py -ErrorAction SilentlyContinue) {
+if (Get-Command python -ErrorAction SilentlyContinue) {
+    try {
+        & python -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)" 2>$null
+        if ($LASTEXITCODE -eq 0) {
+            $PythonCmd = @("python")
+        }
+    } catch {}
+}
+if (-not $PythonCmd -and (Get-Command py -ErrorAction SilentlyContinue)) {
     $PythonCmd = @("py", "-3")
-} elseif (Get-Command python -ErrorAction SilentlyContinue) {
-    $PythonCmd = @("python")
-} else {
+}
+if (-not $PythonCmd) {
     Write-Error "Python 3 not found. Install Python 3 from https://www.python.org/downloads/ with 'Add Python to PATH' and 'tcl/tk and IDLE' enabled."
     exit 1
 }

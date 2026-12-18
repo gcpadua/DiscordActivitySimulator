@@ -68,7 +68,12 @@ py -3 app.py
 
 ## Building from Source
 
-The repository includes build scripts to automate packaging on both Linux and Windows.
+The repository includes build scripts to automate packaging on both Linux and Windows, as well as a **GitHub Actions workflow** (`.github/workflows/release.yml`) that automatically builds both binaries and publishes a GitHub Release whenever a `v*` tag (e.g., `v0.1.2`) is pushed:
+
+```bash
+git tag v0.1.2
+git push origin v0.1.2
+```
 
 ### Build for Linux (`x86_64` AppImage)
 
